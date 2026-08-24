@@ -23,7 +23,7 @@
     "check": "tsc --noEmit",
     "minify": "npm run minify:js && npm run minify:css",
     "minify:css": "esbuild css/dashboard.css css/settings.css --bundle --minify --outdir=css --outbase=. --entry-names=[name].min",
-    "minify:js": "esbuild js/dashboard.ts js/settings.ts js/snippet.ts --bundle --minify --outdir=js --outbase=js --entry-names=[name].min",
+    "minify:js": "esbuild js/dashboard.ts js/settings.ts js/snippet.ts js/api-fetch-polyfill.js --bundle --minify --outdir=js --outbase=js --entry-names=[name].min",
     "lint": "npm run lint-css && npm run lint-ts",
     "lint-css": "stylelint css/dashboard.css css/settings.css",
     "lint-ts": "eslint js/*.ts js/**/*.ts tests/js/*.ts",
