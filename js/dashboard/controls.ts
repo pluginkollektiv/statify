@@ -6,14 +6,18 @@ import * as api from './api';
  * @param postSelect Select element to append post options.
  */
 export function augmentPostSelect(postSelect: HTMLDataListElement): void {
-	api.loadPosts().then((data) =>
-		data.forEach((post) => {
-			const opt = document.createElement('option');
-			opt.value = post.url;
-			opt.textContent = post.title;
-			postSelect.appendChild(opt);
-		})
-	);
+	api.loadPosts()
+		.then((data) =>
+			data.forEach((post) => {
+				const opt = document.createElement('option');
+				opt.value = post.url;
+				opt.textContent = post.title;
+				postSelect.appendChild(opt);
+			})
+		)
+		.catch(() => {
+			// Suggestions are optional, the input remains usable without them.
+		});
 }
 
 /**

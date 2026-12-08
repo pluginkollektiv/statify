@@ -84,22 +84,30 @@ import * as table from './dashboard/tables';
 
 	// Render available charts and tables.
 	if (charts.daily) {
-		api.loadDaily(charts.daily.dataset.year!).then((data) => {
-			chart.renderDaily(charts.daily!, data, fmt);
+		api.loadDaily(charts.daily.dataset.year!)
+			.then((data) => {
+				chart.renderDaily(charts.daily!, data, fmt);
 
-			if (charts.monthly) {
-				chart.renderMonthly(
-					charts.monthly,
-					dailyToMonthly(data),
-					fmt,
-					false
+				if (charts.monthly) {
+					chart.renderMonthly(
+						charts.monthly,
+						dailyToMonthly(data),
+						fmt,
+						false
+					);
+				}
+
+				if (tables.daily) {
+					table.renderDaily(tables.daily, data, fmt);
+				}
+			})
+			.catch(() => {
+				// Failed to load.
+				msg(
+					charts.daily!,
+					wp.i18n.__('Error loading data.', 'statify')
 				);
-			}
-
-			if (tables.daily) {
-				table.renderDaily(tables.daily, data, fmt);
-			}
-		});
+			});
 	} else if (charts.monthly) {
 		api.loadMonthly()
 			.then((data) => {
@@ -121,33 +129,59 @@ import * as table from './dashboard/tables';
 				);
 			});
 	} else if (tables.content) {
-		api.loadPerPost().then((data) => {
-			table.renderContent(tables.content, data, fmt);
-			if (charts.content) {
-				// Limit number of records.
-				data = data.slice(0, 24);
-				const labels = data.map((d) => d.title);
-				const values = data.map((d) => d.count);
-				chart.renderBarChart(charts.content, labels, values, fmt, true);
-			}
-		});
+		api.loadPerPost()
+			.then((data) => {
+				table.renderContent(tables.content, data, fmt);
+				if (charts.content) {
+					// Limit number of records.
+					data = data.slice(0, 24);
+					const labels = data.map((d) => d.title);
+					const values = data.map((d) => d.count);
+					chart.renderBarChart(
+						charts.content,
+						labels,
+						values,
+						fmt,
+						true
+					);
+				}
+			})
+			.catch(() => {
+				// Failed to load.
+				if (charts.content) {
+					msg(
+						charts.content,
+						wp.i18n.__('Error loading data.', 'statify')
+					);
+				}
+			});
 	} else if (tables.referrers) {
-		api.loadPerReferrer().then((data) => {
-			table.renderReferrers(tables.referrers, data, fmt);
-			if (charts.referrer) {
-				// Limit number of records.
-				data = data.slice(0, 24);
-				const labels = data.map((d) => d.host || '');
-				const values = data.map((d) => d.count);
-				chart.renderBarChart(
-					charts.referrer,
-					labels,
-					values,
-					fmt,
-					true
-				);
-			}
-		});
+		api.loadPerReferrer()
+			.then((data) => {
+				table.renderReferrers(tables.referrers, data, fmt);
+				if (charts.referrer) {
+					// Limit number of records.
+					data = data.slice(0, 24);
+					const labels = data.map((d) => d.host || '');
+					const values = data.map((d) => d.count);
+					chart.renderBarChart(
+						charts.referrer,
+						labels,
+						values,
+						fmt,
+						true
+					);
+				}
+			})
+			.catch(() => {
+				// Failed to load.
+				if (charts.referrer) {
+					msg(
+						charts.referrer,
+						wp.i18n.__('Error loading data.', 'statify')
+					);
+				}
+			});
 	}
 
 	// Augment available controls.
