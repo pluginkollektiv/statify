@@ -5,13 +5,13 @@
     "@stklcode/chartist-plugin-tooltips": "^2.0.1"
   },
   "devDependencies": {
-    "@wordpress/eslint-plugin": "^28.1.0",
-    "@wordpress/stylelint-config": "^27.1.0",
+    "@wordpress/eslint-plugin": "^29.0.0",
+    "@wordpress/stylelint-config": "^28.0.1",
     "esbuild": "^0.28.2",
-    "eslint": "^10.14.0",
+    "eslint": "^10.17.0",
     "nise": "^6.1.5",
     "nyc": "^18.0.0",
-    "stylelint": "^17.16.0",
+    "stylelint": "^18.2.0",
     "vendor-copy": "^3.0.1"
   },
   "scripts": {
