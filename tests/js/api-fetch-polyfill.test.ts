@@ -1,14 +1,31 @@
+// Treat this file as a module, so its top-level names do not clash with other tests.
+export {};
+
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
-const fakeXhr = require('nise').fakeXhr;
 
-// The polyfill installs into global.wp (its root in Node). require() runs the
-// module once; a fresh instance for each test is loaded in beforeEach after
-// clearing global.wp, so module-level state (middleware list, fetch handler)
-// never leaks between tests.
-let apiFetch;
+/**
+ * Request captured by the fetch() stub.
+ */
+type CapturedRequest = {
+	url: string;
+	method: string;
+	options: { headers: Record<string, string> };
+	body: unknown;
+};
 
-function jsonResponse(headers, body) {
+// The polyfill installs into globalThis.wp. require() runs the module once; a
+// fresh instance for each test is loaded in beforeEach after clearing
+// globalThis.wp, so module-level state (middleware list, fetch handler) never
+// leaks between tests.
+const polyfillPath = require.resolve('../../js/api-fetch-polyfill');
+const root = globalThis as any;
+let apiFetch: any;
+
+function jsonResponse(
+	headers: { status: number; statusText?: string },
+	body: string
+) {
 	return {
 		ok: headers.status >= 200 && headers.status < 300,
 		status: headers.status,
@@ -18,27 +35,27 @@ function jsonResponse(headers, body) {
 }
 
 describe('Statify API fetch polyfill', () => {
-	let xhrMock;
-	let requests = [];
+	const originalFetch = globalThis.fetch;
+	let requests: CapturedRequest[] = [];
 
 	beforeEach(() => {
-		global.statifyApiFetchConfig = {
+		root.statifyApiFetchConfig = {
 			url: 'https://wp.example.com/wp-json/',
 			nonce: '0123456789abcdef',
 		};
 
 		// Load a fresh module instance so middleware list and fetch handler
 		// (module-level state) start clean for this test.
-		apiFetch = require('../../js/api-fetch-polyfill');
+		require(polyfillPath);
+		apiFetch = root.wp.apiFetch;
 
-		xhrMock = fakeXhr.useFakeXMLHttpRequest();
 		requests = [];
 
 		// The polyfill uses fetch() API semantics; stub the global fetch to
 		// capture calls and return controlled responses.
-		global.fetch = (url, options) => {
+		root.fetch = (url: string, options: any) => {
 			const method = (options.method || 'GET').toUpperCase();
-			let body = null;
+			let body: unknown = null;
 			if (typeof options.body === 'string') {
 				try {
 					body = JSON.parse(options.body);
@@ -77,16 +94,15 @@ describe('Statify API fetch polyfill', () => {
 	});
 
 	afterEach(() => {
-		xhrMock.restore();
-		delete global.fetch;
-		delete global.statifyApiFetchConfig;
+		root.fetch = originalFetch;
+		delete root.statifyApiFetchConfig;
 
 		// Remove the instance the module installed so the next require() (in
 		// beforeEach) starts a fresh one with empty module-level state.
-		if (global.wp) {
-			delete global.wp.apiFetch;
+		if (root.wp) {
+			delete root.wp.apiFetch;
 		}
-		delete require.cache[require.resolve('../../js/api-fetch-polyfill')];
+		delete require.cache[polyfillPath];
 	});
 
 	it('joins a relative path onto the localized REST root', async () => {
@@ -159,7 +175,7 @@ describe('Statify API fetch polyfill', () => {
 	it('rejects with the REST error shape on failure', async () => {
 		await assert.rejects(
 			apiFetch({ path: '/statify/v1/error' }),
-			(error) => {
+			(error: unknown) => {
 				assert.deepEqual(error, {
 					code: 'rest_forbidden',
 					message: 'Sorry.',
@@ -172,17 +188,17 @@ describe('Statify API fetch polyfill', () => {
 
 	it('exposes middleware helpers that run without throwing', async () => {
 		const nonce = apiFetch.createNonceMiddleware('secret');
-		const root = apiFetch.createRootURLMiddleware({
+		const rootUrl = apiFetch.createRootURLMiddleware({
 			url: 'https://wp.example.com/wp-json/',
 		});
 
 		assert.equal(typeof nonce, 'function');
-		assert.equal(typeof root, 'function');
+		assert.equal(typeof rootUrl, 'function');
 
 		// Both should call next() and let a request through. The root middleware
 		// sets a url when none is given, the nonce middleware adds the header.
 		apiFetch.use(nonce);
-		apiFetch.use(root);
+		apiFetch.use(rootUrl);
 
 		await apiFetch({});
 
