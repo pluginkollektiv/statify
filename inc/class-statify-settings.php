@@ -326,7 +326,7 @@ class Statify_Settings {
 				esc_html( $name ),
 				checked( in_array( $role, $saved_roles, true ), true, false )
 			);
-			echo esc_html( $role_object['name'] );
+			echo esc_html( translate_user_role( $role_object['name'] ) );
 			?>
 			</label></p>
 			<?php
@@ -548,7 +548,7 @@ class Statify_Settings {
 	public static function enqueue_settings_assets(): void {
 		wp_enqueue_style(
 			'statify-settings',
-			plugins_url( 'css/settings.css', STATIFY_FILE ),
+			plugins_url( 'css/settings.min.css', STATIFY_FILE ),
 			array(),
 			STATIFY_VERSION
 		);
@@ -556,7 +556,7 @@ class Statify_Settings {
 		// Enqueue settings JavaScript.
 		wp_enqueue_script(
 			'statify-settings',
-			plugins_url( 'js/settings.js', STATIFY_FILE ),
+			plugins_url( 'js/settings.min.js', STATIFY_FILE ),
 			array( 'wp-api-fetch', 'wp-i18n' ),
 			STATIFY_VERSION,
 			true

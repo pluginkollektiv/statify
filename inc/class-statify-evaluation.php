@@ -135,7 +135,6 @@ class Statify_Evaluation extends Statify {
 	private static function show_view( string $view ): void {
 		self::add_js();
 		self::add_style();
-		wp_enqueue_script( 'chartist_js' );
 		wp_enqueue_script( 'statify_chart_js' );
 
 		load_template( wp_normalize_path( STATIFY_DIR . '/views/view-' . $view . '.php' ) );
@@ -461,7 +460,7 @@ class Statify_Evaluation extends Statify {
 	 *
 	 * @return array Term view counts.
 	 *
-	 * @since 2.0.3
+	 * @since 2.1.0
 	 */
 	public static function get_views_for_taxonomies( string $taxonomy = 'category', string $start = '', string $end = '' ): array {
 		global $wpdb;

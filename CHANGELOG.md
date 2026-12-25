@@ -1,12 +1,39 @@
 # Changelog
 All notable changes to this project will be documented in this file. This project adheres to [Semantic Versioning](http://semver.org/).
 
-## 2.0.3
+## Unreleased
 
 ### Features
 
 * Add opt-in auto-refresh for the dashboard widget chart and lists. Once enabled under Settings > Statify, the chart and top lists update every 15 minutes while the dashboard tab is visible, and immediately on focus or returning to the tab (#267)
 * Add a Taxonomies evaluation tab showing views per category and tag (#298)
+
+
+## 2.0.4
+
+### Fixes
+
+* Resolve issues with new and deleted sites in Multisite environments (#383) (#384)
+* Use correct numbers for "maximum" rows in CSV exports (#385)
+* Remove empty option in post lists markup (#387)
+
+### Improvements
+
+* Clarify timeframes in the dashboard widget (#382)
+
+
+## 2.0.3
+
+### Fixes
+
+* Make REST API endpoints visible to control and security plugins (#364)
+* Properly encode CSV data for download (#372) (#373)
+
+### Improvements
+* Localize built-in user role names on settings page (#361) (#366)
+* Right-align numbers in tables (#371)
+* Minor dashboard JavaScript improvements
+* Tested up to WordPress 7.1
 
 
 ## 2.0.2

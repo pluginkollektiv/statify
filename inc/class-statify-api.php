@@ -443,7 +443,7 @@ class Statify_Api extends Statify {
 	 *
 	 * @return WP_REST_Response The response.
 	 *
-	 * @since 2.0.3
+	 * @since 2.1.0
 	 */
 	public static function get_stats_taxonomies( WP_REST_Request $request ): WP_REST_Response {
 		$taxonomy   = $request->get_param( 'taxonomy' ) ?? 'category';

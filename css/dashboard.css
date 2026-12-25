@@ -1,3 +1,6 @@
+@import "chartist/styles.css";
+@import "@chartist-js/tooltips/styles.css";
+
 /* @group Front page */
 
 .statify-chart {
@@ -19,6 +22,10 @@
 
 .statify-chart .spinner {
 	float: none;
+	margin: auto;
+}
+
+.statify-chart > p {
 	margin: auto;
 }
 
@@ -51,23 +58,44 @@
 	margin-left: initial;
 }
 
-.statify-chartist-tooltip {
-	border: 1px solid #000;
-	background-color: #fff;
-	border-radius: 0.2em;
-	left: 0;
-	padding: 0.1em 0.5em;
-	top: 0;
+.statify-chart .ct-tooltip {
+	--ct-tooltip-background: #fff;
+	--ct-tooltip-color: #453d3f;
+	--ct-tooltip-padding: 0.25rem 0.5rem;
+	--ct-tooltip-border: 1px solid #000;
+
+	/* Do not block hovering neighboring values, the tooltip has no interactive content. */
+	pointer-events: none;
 }
 
-.statify-chartist-tooltip::before {
+.statify-chart .ct-tooltip::before {
+	border: 0.45rem solid rgba(0, 0, 0, 0);
 	border-top-color: #0009;
+	content: "";
+	left: clamp(0.85rem, var(--ct-tooltip-anchor-x, 50%), calc(100% - 0.85rem));
+	margin-left: -0.45rem;
+	position: absolute;
+	top: 100%;
 }
 
-.statify-chartist-tooltip .chartist-tooltip-meta {
+.statify-chart .ct-tooltip[data-placement="bottom"]::before {
+	border-bottom-color: #0009;
+	border-top-color: rgba(0, 0, 0, 0);
+	bottom: 100%;
+	top: auto;
+}
+
+.statify-chart .ct-tooltip .ct-tooltip-content {
+	text-align: center;
+}
+
+.statify-chart .ct-tooltip .ct-tooltip-title {
 	color: var(--wp-admin-theme-color-darker-20, #3582c4);
 }
 
+.statify-chart .ct-tooltip .ct-tooltip-value {
+	font-weight: 600;
+}
 
 .statify-table th,
 .statify-table tr.statify-table-sum td,
@@ -84,6 +112,10 @@
 	border-radius: 1em;
 	display: inline-block;
 	width: 80%;
+}
+
+.statify-table .right {
+	text-align: right;
 }
 
 .statify-table + a.button {

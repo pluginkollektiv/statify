@@ -3,7 +3,7 @@
  * Statify taxonomy evaluation page.
  *
  * @package Statify
- * @since   2.0.3
+ * @since   2.1.0
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -67,7 +67,7 @@ $end        = isset( $_GET['end'] ) ? sanitize_text_field( wp_unslash( $_GET['en
 		<h2><?php echo esc_html( $taxonomies[ $selected ] ); ?></h2>
 		<table id="statify-table-taxonomies" class="wp-list-table widefat striped statify-table">
 			<caption class="screen-reader-text"><?php esc_html_e( 'Views per taxonomy term', 'statify' ); ?></caption>
-			<thead><tr><th scope="col"><?php esc_html_e( 'Term', 'statify' ); ?></th><th scope="col"><?php esc_html_e( 'Slug', 'statify' ); ?></th><th scope="col"><?php esc_html_e( 'Views', 'statify' ); ?></th><th scope="col"><?php esc_html_e( 'Proportion', 'statify' ); ?></th></tr></thead>
+			<thead><tr><th scope="col"><?php esc_html_e( 'Term', 'statify' ); ?></th><th scope="col"><?php esc_html_e( 'Slug', 'statify' ); ?></th><th scope="col" class="right"><?php esc_html_e( 'Views', 'statify' ); ?></th><th scope="col" class="right"><?php esc_html_e( 'Proportion', 'statify' ); ?></th></tr></thead>
 			<tbody>
 			<?php
 			for ( $i = 0; $i < 3; $i++ ) :
