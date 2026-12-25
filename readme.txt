@@ -133,6 +133,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 ## Changelog ##
 You can find the full changelog in [our GitHub repository](https://github.com/pluginkollektiv/statify/blob/master/CHANGELOG.md).
 
+### Unreleased
+* Add opt-in auto-refresh for the dashboard widget chart and lists
+
 ### 2.0.4
 * Clarify timeframes in the dashboard widget
 * Resolve issues with new and deleted sites in Multisite environments

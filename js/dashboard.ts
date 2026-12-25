@@ -1,4 +1,5 @@
 import * as api from './dashboard/api';
+import { createAutoRefresh } from './dashboard/auto-refresh';
 import * as chart from './dashboard/charts';
 import {
 	augmentDateRangeControls,
@@ -240,5 +241,31 @@ import * as table from './dashboard/tables';
 	if (charts.dashboard) {
 		// Initial update.
 		updateDashboard(false);
+
+		// Optional auto-refresh while the tab is visible.
+		if (statifyDashboard.autoRefresh) {
+			const autoRefresh = createAutoRefresh({
+				intervalMs: 15 * 60 * 1000,
+				refresh: () => updateDashboard(true),
+			});
+
+			if (!document.hidden) {
+				autoRefresh.start();
+			}
+
+			document.addEventListener('visibilitychange', () => {
+				if (document.hidden) {
+					autoRefresh.stop();
+				} else {
+					autoRefresh.start();
+					updateDashboard(true);
+				}
+			});
+
+			window.addEventListener('focus', () => {
+				autoRefresh.start();
+				updateDashboard(true);
+			});
+		}
 	}
 }
