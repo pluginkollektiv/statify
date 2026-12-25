@@ -1,7 +1,5 @@
 /**
  * Tests for the auto-refresh supervisor.
- *
- * @package Statify
  */
 
 import assert from 'node:assert/strict';
