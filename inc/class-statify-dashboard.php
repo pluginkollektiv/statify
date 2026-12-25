@@ -61,7 +61,6 @@ class Statify_Dashboard extends Statify {
 	public static function print_frontview(): void {
 
 		// Load JS.
-		wp_enqueue_script( 'chartist_js' );
 		wp_enqueue_script( 'statify_chart_js' );
 
 		// Load template.

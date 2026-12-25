@@ -93,9 +93,7 @@ if ( ! empty( $date_start ) && ! empty( $date_end ) && $date_start !== $date_end
 
 		<label for="statify-dashboard-post"><?php esc_html_e( 'Post/Page', 'statify' ); ?></label>
 		<input id="statify-dashboard-post" name="post" type="text" list="statify-dashboard-posts" value="<?php echo esc_attr( $selected_post ); ?>">
-		<datalist id="statify-dashboard-posts">
-			<option value=""></option>
-		</datalist>
+		<datalist id="statify-dashboard-posts"></datalist>
 		<button type="submit" class="button-secondary"><?php esc_html_e( 'Select post/page', 'statify' ); ?></button>
 	</form>
 
@@ -117,8 +115,8 @@ if ( ! empty( $date_start ) && ! empty( $date_end ) && $date_start !== $date_end
 			<thead>
 			<tr>
 				<th scope="col"><?php esc_html_e( 'Referring Domain', 'statify' ); ?></th>
-				<th scope="col"><?php esc_html_e( 'Views', 'statify' ); ?></th>
-				<th scope="col"><?php esc_html_e( 'Proportion', 'statify' ); ?></th>
+				<th scope="col" class="right"><?php esc_html_e( 'Views', 'statify' ); ?></th>
+				<th scope="col" class="right"><?php esc_html_e( 'Proportion', 'statify' ); ?></th>
 			</tr>
 			</thead>
 			<tbody>
