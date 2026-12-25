@@ -11,16 +11,18 @@ jobs:
           - php: '8.0'
             wordpress: '6.0'
           - php: '8.1'
-            wordpress: '6.1'
+            wordpress: '6.3'
           - php: '8.2'
-            wordpress: '6.2'
+            wordpress: '6.6'
           - php: '8.3'
-            wordpress: '6.4'
-          - php: '8.4'
             wordpress: '6.9'
-          - php: '8.5'
+          - php: '8.4'
             wordpress: '7.0'
           - php: '8.5'
+            wordpress: '7.1'
+          - php: '8.6'
+            wordpress: '7.2'
+          - php: '8.6'
             wordpress: 'nightly'
     steps:
       - name: Checkout
@@ -50,9 +52,11 @@ jobs:
       - name: Setup WP
         run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 "${{ matrix.wordpress }}"
       - name: PHP unit tests
-        env:
-          COMPOSER: ${{ matrix.composer }}
         run: composer test
+      - name: PHP unit tests (multisite)
+        run: composer test-multisite
+      - name: Check TypeScript
+        run: npm run check
       - name: JS unit tests
         run: npm run test
   quality:
@@ -75,7 +79,7 @@ jobs:
           npm ci --ignore-scripts
       - name: Code style checks for PHP
         run: composer lint-php
-      - name: Code style checks for JS
-        run: npm run lint-js
+      - name: Code style checks for TS
+        run: npm run lint-ts
       - name: Code style checks for CSS
         run: npm run lint-css

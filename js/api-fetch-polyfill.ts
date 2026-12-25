@@ -1,19 +1,30 @@
-(function (root) {
-	'use strict';
+type PolyfillOptions = {
+	path?: string;
+	url?: string;
+	method?: string;
+	headers?: Record<string, string>;
+	data?: unknown;
+};
+type PolyfillMiddleware = (
+	options: PolyfillOptions,
+	next: (options?: PolyfillOptions) => Promise<unknown>
+) => Promise<unknown>;
+type PolyfillFetchHandler = (options: PolyfillOptions) => Promise<unknown>;
 
+(function (root: any) {
 	// ClassicPress does not ship a working wp.apiFetch. This tiny, original
 	// subset covers the surface Statify uses (path/method/headers/JSON) plus
 	// the middleware helpers some core inline scripts still call, so nothing
 	// throws. Regular WordPress keeps the core wp-api-fetch and never loads it.
 
 	// Read the localized config lazily so it is always the current value.
-	function getConfig() {
+	function getConfig(): { url?: string; nonce?: string } {
 		const cfg = root.statifyApiFetchConfig;
 		return cfg && typeof cfg === 'object' ? cfg : {};
 	}
 
 	// Build the request URL from the localized REST root and a relative path.
-	function buildUrl(options) {
+	function buildUrl(options: PolyfillOptions): string {
 		if (options.url) {
 			return options.url;
 		}
@@ -26,13 +37,13 @@
 
 	// A small middleware chain. Each middleware is called with (options, next).
 	// next() runs the next step; the last step performs the fetch.
-	const middlewares = [];
-	let fetchHandler = null;
+	const middlewares: PolyfillMiddleware[] = [];
+	let fetchHandler: PolyfillFetchHandler | null = null;
 
-	function runMiddlewares(options) {
+	function runMiddlewares(options: PolyfillOptions): Promise<unknown> {
 		let index = 0;
 
-		function next() {
+		function next(): Promise<unknown> {
 			// Run the next registered middleware, or fall through to the handler.
 			const middleware = middlewares[index++];
 			if (typeof middleware === 'function') {
@@ -46,20 +57,17 @@
 		return next();
 	}
 
-	function getHeaders(options, hasBody) {
-		const headers = {};
-
-		for (const name in options.headers) {
-			if (Object.prototype.hasOwnProperty.call(options.headers, name)) {
-				headers[name] = options.headers[name];
-			}
-		}
+	function getHeaders(
+		options: PolyfillOptions,
+		hasBody: boolean
+	): Record<string, string> {
+		const headers: Record<string, string> = { ...options.headers };
 
 		// The wp_rest nonce authorizes the request against the REST API. It is
 		// the default; a middleware may have set X-WP-Nonce already, in which
 		// case that value is kept.
 		if (!headers['X-WP-Nonce'] && getConfig().nonce) {
-			headers['X-WP-Nonce'] = getConfig().nonce;
+			headers['X-WP-Nonce'] = getConfig().nonce!;
 		}
 
 		if (hasBody) {
@@ -69,10 +77,13 @@
 		return headers;
 	}
 
-	function parseError(response, body) {
+	function parseError(
+		response: Response,
+		body: any
+	): { code: string; message: string; data: unknown } {
 		let code = 'statify_rest_error';
 		let message = String(response.status) + ' ' + response.statusText;
-		let data;
+		let data: unknown;
 
 		if (body && typeof body === 'object') {
 			if (body.code) {
@@ -89,12 +100,12 @@
 		return { code, message, data };
 	}
 
-	function defaultFetchHandler(options) {
+	function defaultFetchHandler(options: PolyfillOptions): Promise<unknown> {
 		const method = (options.method || 'GET').toUpperCase();
 		const hasBody =
 			typeof options.data !== 'undefined' && options.data !== null;
 
-		const requestOptions = {
+		const requestOptions: RequestInit = {
 			method,
 			headers: getHeaders(options, hasBody),
 			cache: 'no-store',
@@ -124,12 +135,12 @@
 		});
 	}
 
-	function apiFetch(options) {
+	function apiFetch(options?: PolyfillOptions): Promise<unknown> {
 		return runMiddlewares(options || {});
 	}
 
 	// Middleware factories provided for compatibility with core inline scripts.
-	function createNonceMiddleware(nonce) {
+	function createNonceMiddleware(nonce?: string): PolyfillMiddleware {
 		return (options, next) => {
 			options = options || {};
 
@@ -147,7 +158,9 @@
 		};
 	}
 
-	function createRootURLMiddleware(rootConfig) {
+	function createRootURLMiddleware(rootConfig?: {
+		url?: string;
+	}): PolyfillMiddleware {
 		return (options, next) => {
 			options = options || {};
 
@@ -160,10 +173,10 @@
 		};
 	}
 
-	apiFetch.use = (middleware) => {
+	apiFetch.use = (middleware: PolyfillMiddleware) => {
 		middlewares.push(middleware);
 	};
-	apiFetch.setFetchHandler = (handler) => {
+	apiFetch.setFetchHandler = (handler: PolyfillFetchHandler) => {
 		fetchHandler = handler;
 	};
 	apiFetch.createNonceMiddleware = createNonceMiddleware;
@@ -191,10 +204,5 @@
 		}
 	} else {
 		root.wp.apiFetch = apiFetch;
-	}
-
-	// Expose for Node tests; browsers use the wp.apiFetch install above.
-	if (typeof module !== 'undefined' && module.exports) {
-		module.exports = root.wp.apiFetch;
 	}
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,14 +1,18 @@
-const { describe, it, beforeEach, afterEach } = require('node:test');
-const assert = require('node:assert/strict');
-const fakeXhr = require('nise').fakeXhr;
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, describe, it } from 'node:test';
 
-// The polyfill installs into global.wp (its root in Node). require() runs the
+const g = globalThis as any;
+
+// The polyfill installs into globalThis.wp (its root in Node). require() runs the
 // module once; a fresh instance for each test is loaded in beforeEach after
-// clearing global.wp, so module-level state (middleware list, fetch handler)
+// clearing globalThis.wp, so module-level state (middleware list, fetch handler)
 // never leaks between tests.
-let apiFetch;
+let apiFetch: any;
 
-function jsonResponse(headers, body) {
+function jsonResponse(
+	headers: { status: number; statusText?: string },
+	body: string
+) {
 	return {
 		ok: headers.status >= 200 && headers.status < 300,
 		status: headers.status,
@@ -18,25 +22,29 @@ function jsonResponse(headers, body) {
 }
 
 describe('Statify API fetch polyfill', () => {
-	let xhrMock;
-	let requests = [];
+	let requests: {
+		url: string;
+		method: string;
+		options: any;
+		body: unknown;
+	}[] = [];
 
 	beforeEach(() => {
-		global.statifyApiFetchConfig = {
+		g.statifyApiFetchConfig = {
 			url: 'https://wp.example.com/wp-json/',
 			nonce: '0123456789abcdef',
 		};
 
 		// Load a fresh module instance so middleware list and fetch handler
 		// (module-level state) start clean for this test.
-		apiFetch = require('../../js/api-fetch-polyfill');
+		require('../../js/api-fetch-polyfill');
+		apiFetch = g.wp.apiFetch;
 
-		xhrMock = fakeXhr.useFakeXMLHttpRequest();
 		requests = [];
 
 		// The polyfill uses fetch() API semantics; stub the global fetch to
 		// capture calls and return controlled responses.
-		global.fetch = (url, options) => {
+		g.fetch = (url: string, options: any) => {
 			const method = (options.method || 'GET').toUpperCase();
 			let body = null;
 			if (typeof options.body === 'string') {
@@ -77,14 +85,13 @@ describe('Statify API fetch polyfill', () => {
 	});
 
 	afterEach(() => {
-		xhrMock.restore();
-		delete global.fetch;
-		delete global.statifyApiFetchConfig;
+		delete g.fetch;
+		delete g.statifyApiFetchConfig;
 
 		// Remove the instance the module installed so the next require() (in
 		// beforeEach) starts a fresh one with empty module-level state.
-		if (global.wp) {
-			delete global.wp.apiFetch;
+		if (g.wp) {
+			delete g.wp.apiFetch;
 		}
 		delete require.cache[require.resolve('../../js/api-fetch-polyfill')];
 	});
@@ -159,7 +166,7 @@ describe('Statify API fetch polyfill', () => {
 	it('rejects with the REST error shape on failure', async () => {
 		await assert.rejects(
 			apiFetch({ path: '/statify/v1/error' }),
-			(error) => {
+			(error: unknown) => {
 				assert.deepEqual(error, {
 					code: 'rest_forbidden',
 					message: 'Sorry.',
