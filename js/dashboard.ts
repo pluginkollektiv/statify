@@ -1,4 +1,5 @@
 import * as api from './dashboard/api';
+import { createAutoRefresh } from './dashboard/auto-refresh';
 import * as chart from './dashboard/charts';
 import {
 	augmentDateRangeControls,
@@ -43,6 +44,9 @@ import * as table from './dashboard/tables';
 		) as HTMLTableElement,
 		referrers: document.getElementById(
 			'statify-table-referrer'
+		) as HTMLTableElement,
+		taxonomies: document.getElementById(
+			'statify-table-taxonomies'
 		) as HTMLTableElement,
 	};
 	const controls = {
@@ -125,6 +129,18 @@ import * as table from './dashboard/tables';
 				// Failed to load.
 				msg(
 					charts.monthly!,
+					wp.i18n.__('Error loading data.', 'statify')
+				);
+			});
+	} else if (tables.taxonomies) {
+		api.loadPerTaxonomies()
+			.then((data) =>
+				table.renderTaxonomies(tables.taxonomies, data, fmt)
+			)
+			.catch(() => {
+				// Failed to load.
+				msg(
+					tables.taxonomies.parentElement!,
 					wp.i18n.__('Error loading data.', 'statify')
 				);
 			});
@@ -240,5 +256,31 @@ import * as table from './dashboard/tables';
 	if (charts.dashboard) {
 		// Initial update.
 		updateDashboard(false);
+
+		// Optional auto-refresh while the tab is visible.
+		if (statifyDashboard.autoRefresh) {
+			const autoRefresh = createAutoRefresh({
+				intervalMs: 15 * 60 * 1000,
+				refresh: () => updateDashboard(true),
+			});
+
+			if (!document.hidden) {
+				autoRefresh.start();
+			}
+
+			document.addEventListener('visibilitychange', () => {
+				if (document.hidden) {
+					autoRefresh.stop();
+				} else {
+					autoRefresh.start();
+					updateDashboard(true);
+				}
+			});
+
+			window.addEventListener('focus', () => {
+				autoRefresh.start();
+				updateDashboard(true);
+			});
+		}
 	}
 }

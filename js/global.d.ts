@@ -7,6 +7,7 @@ declare global {
 	};
 	const statifyDashboard: {
 		sitename: string;
+		autoRefresh: boolean;
 	};
 	const statifyAjax: {
 		url: string;

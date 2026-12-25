@@ -339,6 +339,56 @@ export function renderReferrers(
 }
 
 /**
+ * Render taxonomies table.
+ *
+ * @param table Root element.
+ * @param data  Data from API.
+ * @param fmt   Number and date format.
+ */
+export function renderTaxonomies(
+	table: HTMLTableElement,
+	data: TaxonomyStats[],
+	fmt: Formats
+): void {
+	const tbody = table.querySelector<HTMLTableSectionElement>('tbody');
+	if (!tbody) {
+		return;
+	}
+	const sumRow =
+		table.querySelectorAll<HTMLTableCellElement>('tfoot > tr > td');
+
+	const total = data.map((d) => d.count).reduce((a, b) => a + b, 0);
+
+	const rows = data.map((d) => {
+		const row = document.createElement('tr');
+		[d.name, d.slug].forEach((value) => {
+			const col = document.createElement('td');
+			col.textContent = value;
+			row.appendChild(col);
+		});
+		[
+			fmt.formatNumber(d.count),
+			fmt.formatPercent(total ? d.count / total : 0),
+		].forEach((value) => {
+			const col = document.createElement('td');
+			col.classList.add('right');
+			col.textContent = value;
+			row.appendChild(col);
+		});
+		return row;
+	});
+
+	updateTable(tbody, rows);
+
+	sumRow[sumRow.length - 2].dataset.raw = String(total);
+	sumRow[sumRow.length - 2].textContent = fmt.formatNumber(total);
+	sumRow[sumRow.length - 1].dataset.raw = '1';
+	sumRow[sumRow.length - 1].textContent = fmt.formatPercent(1);
+
+	addExportButton(table);
+}
+
+/**
  * Replace or append table rows.
  *
  * @param table   Target table or table body.

@@ -65,6 +65,7 @@ class Statify {
 				'today'             => 0,
 				'snippet'           => 0,
 				'blacklist'         => 0,
+				'auto_refresh'      => 0,
 				'show_totals'       => 0,
 				'show_widget_roles' => null, // Just for documentation, the default is calculated later.
 				'skip'              => array(
@@ -257,7 +258,8 @@ class Statify {
 			'statify_chart_js',
 			'statifyDashboard',
 			array(
-				'sitename' => sanitize_key( get_bloginfo( 'name' ) ),
+				'sitename'    => sanitize_key( get_bloginfo( 'name' ) ),
+				'autoRefresh' => (bool) self::$options['auto_refresh'],
 			)
 		);
 		wp_set_script_translations( 'statify_chart_js', 'statify' );

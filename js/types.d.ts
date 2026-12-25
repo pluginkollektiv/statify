@@ -32,6 +32,14 @@ type PostStats = {
 	url: string;
 };
 
+type TaxonomyStats = {
+	count: number;
+	id: number;
+	taxonomy: string;
+	slug: string;
+	name: string;
+};
+
 type ResetResponse = {
 	success: boolean;
 	message: string;

@@ -71,6 +71,24 @@ export function loadPerReferrer(): Promise<TopStats[]> {
 }
 
 /**
+ * Load statistics per taxonomy term.
+ *
+ * @return Data promise from API.
+ */
+export function loadPerTaxonomies(): Promise<TaxonomyStats[]> {
+	const param: Record<string, string> = {};
+	const search = new URLSearchParams(window.location.search);
+	['taxonomy', 'start', 'end'].forEach((p) => {
+		const v = search.get(p);
+		if (v) {
+			param[p] = v;
+		}
+	});
+
+	return fetchData<TaxonomyStats[]>('stats/taxonomies', param);
+}
+
+/**
  * Load statistics for posts.
  *
  * @return Data promise from API.
