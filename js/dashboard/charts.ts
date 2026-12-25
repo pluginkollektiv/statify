@@ -3,11 +3,12 @@ import {
 	ChartPlugin,
 	fixedScaleAxis,
 	FlatSeries,
+	Layer,
 	lineChart,
 	node,
 } from 'chartist';
 import Formats from './formats';
-import { msg } from './util';
+import { isWeekend, msg, parseLocalDate } from './util';
 import { TooltipItem, tooltips, TooltipsOptions } from '@chartist-js/tooltips';
 
 /**
@@ -32,7 +33,7 @@ export function renderDaily(
 		values,
 		fmt,
 		true,
-		(date) => fmt.formatDateYMD(new Date(date)),
+		(date) => fmt.formatDateYMDW(parseLocalDate(date)),
 		(day) => {
 			const date = new Date(day);
 			const mon = date.getMonth();
@@ -41,8 +42,50 @@ export function renderDaily(
 			}
 			usedLabels.add(mon);
 			return fmt.formatDateM(date);
-		}
+		},
+		[weekendBands(labels)]
 	);
+}
+
+/**
+ * Create a chart layer that highlights the weekend columns of a daily chart.
+ *
+ * @param labels Date labels (YYYY-MM-DD) in chart order.
+ * @return Layer with a translucent band for each weekend day.
+ */
+function weekendBands(labels: string[]): Layer {
+	return {
+		type: 'statify-weekend',
+		coordinates: ['cartesian'],
+		series: [],
+		compose({ area, axes }) {
+			const axis = axes.x;
+			if (!axis) {
+				return [];
+			}
+
+			const xs = labels.map((l, i) => area.x1 + axis.project(l, i));
+			const width =
+				xs.length > 1
+					? Math.max((xs[1] - xs[0]) / 2, 1)
+					: area.width * 0.012;
+
+			return xs
+				.filter((_, i) => isWeekend(parseLocalDate(labels[i])))
+				.map((x) =>
+					node(
+						'rect',
+						{
+							x: x - width / 2,
+							y: area.y2,
+							width,
+							height: area.height,
+						},
+						'ct-weekend'
+					)
+				);
+		},
+	};
 }
 
 /**
@@ -134,6 +177,7 @@ export function renderYearly(
  * @param showAxis              Show X axis? (default: true)
  * @param labelToMetaFunc       Meta data (tooltip label) function. (optional)
  * @param labelInterpolationFnc Label interpolation function. (optional)
+ * @param layersBelow           Layers to draw behind the series. (optional)
  */
 export function render(
 	root: HTMLElement,
@@ -142,7 +186,8 @@ export function render(
 	fmt: Formats,
 	showAxis: boolean = true,
 	labelToMetaFunc: (s: string) => string = (l) => l,
-	labelInterpolationFnc: (s: string) => string = (l) => l
+	labelInterpolationFnc: (s: string) => string = (l) => l,
+	layersBelow: Layer[] = []
 ): void {
 	// Remove the loading content or existing chart.
 	root.innerHTML = '';
@@ -231,6 +276,7 @@ export function render(
 				offset: axisYOffset,
 				labelInterpolationFnc: (v: number) => fmt.formatNumber(v),
 			},
+			layers: { below: layersBelow },
 			plugins: [customPoints(), tooltips(tooltipOptions(fmt))],
 		}
 	);

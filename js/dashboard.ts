@@ -5,7 +5,7 @@ import {
 	augmentPostSelect,
 } from './dashboard/controls';
 import Formats from './dashboard/formats';
-import { dailyToMonthly, msg } from './dashboard/util';
+import { dailyToMonthly, msg, parseLocalDate } from './dashboard/util';
 import * as table from './dashboard/tables';
 
 {
@@ -213,7 +213,7 @@ import * as table from './dashboard/tables';
 					values,
 					fmt,
 					false,
-					(date) => fmt.formatDateYMD(new Date(date))
+					(date) => fmt.formatDateYMDW(parseLocalDate(date))
 				);
 
 				// Render top lists.

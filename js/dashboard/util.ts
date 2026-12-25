@@ -33,3 +33,29 @@ export function msg(element: HTMLElement, text: string): void {
 	element.innerHTML = '';
 	element.appendChild(p);
 }
+
+/**
+ * Parse a date-only string as a local calendar date.
+ *
+ * Dates are served as "YYYY-MM-DD" without a timezone. Building a Date from
+ * the string directly interprets it as UTC, which shifts the day in
+ * negative-offset regions. Split and rebuild so the local getters match the
+ * calendar date shown.
+ *
+ * @param date Date-only string.
+ * @return Local date.
+ */
+export function parseLocalDate(date: string): Date {
+	const [y, m, d] = date.split('-').map(Number);
+	return new Date(y, m - 1, d);
+}
+
+/**
+ * Whether the given date falls on a weekend.
+ *
+ * @param date Local date.
+ * @return Whether the date is a Saturday or Sunday.
+ */
+export function isWeekend(date: Date): boolean {
+	return [0, 6].includes(date.getDay());
+}

@@ -133,6 +133,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 ## Changelog ##
 You can find the full changelog in [our GitHub repository](https://github.com/pluginkollektiv/statify/blob/master/CHANGELOG.md).
 
+### Unreleased
+* Show the weekday in date labels and highlight weekend days in the dashboard (#284)
+
 ### 2.0.4
 * Clarify timeframes in the dashboard widget
 * Resolve issues with new and deleted sites in Multisite environments

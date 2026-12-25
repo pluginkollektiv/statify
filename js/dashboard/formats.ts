@@ -1,7 +1,7 @@
 export default class Formats {
 	private readonly number: Intl.NumberFormat;
 	private readonly numberPercent: Intl.NumberFormat;
-	private readonly dateYMD: Intl.DateTimeFormat;
+	private readonly dateYMDW: Intl.DateTimeFormat;
 	private readonly dateYM: Intl.DateTimeFormat;
 	private readonly dateM: Intl.DateTimeFormat;
 
@@ -12,7 +12,8 @@ export default class Formats {
 			minimumFractionDigits: 2,
 			maximumFractionDigits: 2,
 		});
-		this.dateYMD = new Intl.DateTimeFormat(lang, {
+		this.dateYMDW = new Intl.DateTimeFormat(lang, {
+			weekday: 'short',
 			year: 'numeric',
 			month: '2-digit',
 			day: '2-digit',
@@ -32,8 +33,8 @@ export default class Formats {
 		return this.numberPercent.format(num);
 	}
 
-	public formatDateYMD(date: Date): string {
-		return this.dateYMD.format(date);
+	public formatDateYMDW(date: Date): string {
+		return this.dateYMDW.format(date);
 	}
 
 	public formatDateYM(date: Date): string {
