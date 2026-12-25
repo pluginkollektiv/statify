@@ -1,12 +1,25 @@
-import assert from 'node:assert/strict';
-import { afterEach, beforeEach, describe, it } from 'node:test';
+// Treat this file as a module, so its top-level names do not clash with other tests.
+export {};
 
-const g = globalThis as any;
+const { describe, it, beforeEach, afterEach } = require('node:test');
+const assert = require('node:assert/strict');
 
-// The polyfill installs into globalThis.wp (its root in Node). require() runs the
-// module once; a fresh instance for each test is loaded in beforeEach after
-// clearing globalThis.wp, so module-level state (middleware list, fetch handler)
-// never leaks between tests.
+/**
+ * Request captured by the fetch() stub.
+ */
+type CapturedRequest = {
+	url: string;
+	method: string;
+	options: { headers: Record<string, string> };
+	body: unknown;
+};
+
+// The polyfill installs into globalThis.wp. require() runs the module once; a
+// fresh instance for each test is loaded in beforeEach after clearing
+// globalThis.wp, so module-level state (middleware list, fetch handler) never
+// leaks between tests.
+const polyfillPath = require.resolve('../../js/api-fetch-polyfill');
+const root = globalThis as any;
 let apiFetch: any;
 
 function jsonResponse(
@@ -22,31 +35,27 @@ function jsonResponse(
 }
 
 describe('Statify API fetch polyfill', () => {
-	let requests: {
-		url: string;
-		method: string;
-		options: any;
-		body: unknown;
-	}[] = [];
+	const originalFetch = globalThis.fetch;
+	let requests: CapturedRequest[] = [];
 
 	beforeEach(() => {
-		g.statifyApiFetchConfig = {
+		root.statifyApiFetchConfig = {
 			url: 'https://wp.example.com/wp-json/',
 			nonce: '0123456789abcdef',
 		};
 
 		// Load a fresh module instance so middleware list and fetch handler
 		// (module-level state) start clean for this test.
-		require('../../js/api-fetch-polyfill');
-		apiFetch = g.wp.apiFetch;
+		require(polyfillPath);
+		apiFetch = root.wp.apiFetch;
 
 		requests = [];
 
 		// The polyfill uses fetch() API semantics; stub the global fetch to
 		// capture calls and return controlled responses.
-		g.fetch = (url: string, options: any) => {
+		root.fetch = (url: string, options: any) => {
 			const method = (options.method || 'GET').toUpperCase();
-			let body = null;
+			let body: unknown = null;
 			if (typeof options.body === 'string') {
 				try {
 					body = JSON.parse(options.body);
@@ -85,15 +94,15 @@ describe('Statify API fetch polyfill', () => {
 	});
 
 	afterEach(() => {
-		delete g.fetch;
-		delete g.statifyApiFetchConfig;
+		root.fetch = originalFetch;
+		delete root.statifyApiFetchConfig;
 
 		// Remove the instance the module installed so the next require() (in
 		// beforeEach) starts a fresh one with empty module-level state.
-		if (g.wp) {
-			delete g.wp.apiFetch;
+		if (root.wp) {
+			delete root.wp.apiFetch;
 		}
-		delete require.cache[require.resolve('../../js/api-fetch-polyfill')];
+		delete require.cache[polyfillPath];
 	});
 
 	it('joins a relative path onto the localized REST root', async () => {
@@ -179,17 +188,17 @@ describe('Statify API fetch polyfill', () => {
 
 	it('exposes middleware helpers that run without throwing', async () => {
 		const nonce = apiFetch.createNonceMiddleware('secret');
-		const root = apiFetch.createRootURLMiddleware({
+		const rootUrl = apiFetch.createRootURLMiddleware({
 			url: 'https://wp.example.com/wp-json/',
 		});
 
 		assert.equal(typeof nonce, 'function');
-		assert.equal(typeof root, 'function');
+		assert.equal(typeof rootUrl, 'function');
 
 		// Both should call next() and let a request through. The root middleware
 		// sets a url when none is given, the nonce middleware adds the header.
 		apiFetch.use(nonce);
-		apiFetch.use(root);
+		apiFetch.use(rootUrl);
 
 		await apiFetch({});
 
