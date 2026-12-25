@@ -134,7 +134,6 @@ class Statify_Evaluation extends Statify {
 	private static function show_view( string $view ): void {
 		self::add_js();
 		self::add_style();
-		wp_enqueue_script( 'chartist_js' );
 		wp_enqueue_script( 'statify_chart_js' );
 
 		load_template( wp_normalize_path( STATIFY_DIR . '/views/view-' . $view . '.php' ) );
