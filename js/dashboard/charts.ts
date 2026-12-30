@@ -31,7 +31,7 @@ export function renderDaily(
 		values,
 		fmt,
 		true,
-		(date) => fmt.formatDateYMD(new Date(date)),
+		(date) => fmt.formatDateYMD(parseLocalDate(date)),
 		(day) => {
 			// Label the first day of each month. Chartist calls this on every
 			// draw, so it must not remember which months it has seen.

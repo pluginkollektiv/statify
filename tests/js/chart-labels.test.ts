@@ -57,6 +57,7 @@ describe('Statify chart labels', () => {
 
 		assert.deepEqual(axisLabels(), ['Jan', 'Feb', '']);
 		assert.deepEqual(axisLabels(), ['Jan', 'Feb', '']);
+		assert.equal(drawn.data.series[0][1].meta, '02/01/2026');
 	});
 
 	it('labels months and years in the calendar month they belong to', () => {
