@@ -7,7 +7,7 @@ import {
 	node,
 } from 'chartist';
 import Formats from './formats';
-import { msg } from './util';
+import { msg, parseLocalDate } from './util';
 import { TooltipItem, tooltips, TooltipsOptions } from '@chartist-js/tooltips';
 
 /**
@@ -24,7 +24,6 @@ export function renderDaily(
 ): void {
 	const labels = Object.keys(data);
 	const values = Object.values(data);
-	const usedLabels = new Set();
 
 	render(
 		root,
@@ -34,13 +33,12 @@ export function renderDaily(
 		true,
 		(date) => fmt.formatDateYMD(new Date(date)),
 		(day) => {
-			const date = new Date(day);
-			const mon = date.getMonth();
-			if (usedLabels.has(mon)) {
-				return '';
-			}
-			usedLabels.add(mon);
-			return fmt.formatDateM(date);
+			// Label the first day of each month. Chartist calls this on every
+			// draw, so it must not remember which months it has seen.
+			const month = day.slice(5, 7);
+			return labels.find((l) => l.slice(5, 7) === month) === day
+				? fmt.formatDateM(parseLocalDate(day))
+				: '';
 		}
 	);
 }
@@ -78,14 +76,14 @@ export function renderMonthly(
 			 * @return Year string
 			 */
 			labelFunc = (date: string): string => {
-				const d = new Date(date);
+				const d = parseLocalDate(date);
 				const m = d.getMonth();
 				if (m === 0) {
 					return String(d.getFullYear());
 				}
 				return '';
 			};
-			metaFunc = (date) => fmt.formatDateYM(new Date(date));
+			metaFunc = (date) => fmt.formatDateYM(parseLocalDate(date));
 		} else {
 			labels = labels.flatMap((y) =>
 				Object.keys(data.visits[y]).map((m) =>
