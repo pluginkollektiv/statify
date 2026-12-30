@@ -7,7 +7,7 @@
 export function dailyToMonthly(data: DailyStats): MonthlyStats {
 	const monthly = { visits: {} } as MonthlyStats;
 	for (const [day, count] of Object.entries(data)) {
-		const date = new Date(day);
+		const date = parseLocalDate(day);
 		const year = date.getFullYear();
 		const month = date.getMonth() + 1;
 

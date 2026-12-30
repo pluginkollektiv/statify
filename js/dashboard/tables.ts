@@ -84,11 +84,14 @@ export function renderTotals(
 	rowAll.appendChild(col);
 	col = document.createElement('td');
 	col.classList.add('t');
-	col.textContent = wp.i18n.sprintf(
-		/* translators: %s: Date. */
-		wp.i18n.__('since %s', 'statify'),
-		fmt.formatDateYMDW(parseLocalDate(data.since))
-	);
+	// `since` is null while the statistics table is empty.
+	col.textContent = data.since
+		? wp.i18n.sprintf(
+				/* translators: %s: Date. */
+				wp.i18n.__('since %s', 'statify'),
+				fmt.formatDateYMDW(parseLocalDate(data.since))
+			)
+		: '';
 	rowAll.appendChild(col);
 
 	updateTable(table, [rowToday, rowPeriod, rowAll]);

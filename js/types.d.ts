@@ -14,7 +14,7 @@ type TopStats = {
 
 type TotalStats = {
 	alltime: number;
-	since: string;
+	since: string | null;
 	today: number;
 };
 

@@ -35,7 +35,7 @@ export function renderDaily(
 		true,
 		(date) => fmt.formatDateYMDW(parseLocalDate(date)),
 		(day) => {
-			const date = new Date(day);
+			const date = parseLocalDate(day);
 			const mon = date.getMonth();
 			if (usedLabels.has(mon)) {
 				return '';
@@ -53,7 +53,7 @@ export function renderDaily(
  * @param labels Date labels (YYYY-MM-DD) in chart order.
  * @return Layer with a translucent band for each weekend day.
  */
-function weekendBands(labels: string[]): Layer {
+export function weekendBands(labels: string[]): Layer {
 	return {
 		type: 'statify-weekend',
 		coordinates: ['cartesian'],
@@ -65,25 +65,30 @@ function weekendBands(labels: string[]): Layer {
 			}
 
 			const xs = labels.map((l, i) => area.x1 + axis.project(l, i));
+			// One full column each, so Saturday and Sunday form a single band.
 			const width =
-				xs.length > 1
-					? Math.max((xs[1] - xs[0]) / 2, 1)
-					: area.width * 0.012;
+				xs.length > 1 ? Math.max(xs[1] - xs[0], 1) : area.width * 0.012;
 
-			return xs
-				.filter((_, i) => isWeekend(parseLocalDate(labels[i])))
-				.map((x) =>
-					node(
-						'rect',
-						{
-							x: x - width / 2,
-							y: area.y2,
-							width,
-							height: area.height,
-						},
-						'ct-weekend'
-					)
+			return xs.flatMap((x, i) => {
+				if (!isWeekend(parseLocalDate(labels[i]))) {
+					return [];
+				}
+
+				// The first and last column must not spill out of the chart.
+				const left = Math.max(x - width / 2, area.x1);
+				const right = Math.min(x + width / 2, area.x1 + area.width);
+
+				return node(
+					'rect',
+					{
+						x: left,
+						y: area.y2,
+						width: right - left,
+						height: area.height,
+					},
+					'ct-weekend'
 				);
+			});
 		},
 	};
 }
