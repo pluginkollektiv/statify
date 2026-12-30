@@ -19,6 +19,8 @@ if ( isset( $_GET['year'] ) ) {
 }
 $years = Statify_Evaluation::get_years();
 
+global $wp_locale;
+
 if ( isset( $_GET['post'] ) ) {
 	$selected_post = sanitize_text_field( wp_unslash( $_GET['post'] ) );
 } else {
@@ -125,7 +127,7 @@ if ( isset( $_GET['post'] ) ) {
 				<tr>
 					<th scope="col"><?php esc_html_e( 'Year', 'statify' ); ?></th>
 					<?php for ( $mon = 1; $mon <= 12; $mon++ ) : ?>
-					<th scope="col" class="right"><?php echo esc_html( date_i18n( 'M', strtotime( '1970-' . $mon . '-01' ) ) ); ?></th>
+					<th scope="col" class="right"><?php echo esc_html( $wp_locale->get_month_abbrev( $wp_locale->get_month( $mon ) ) ); ?></th>
 					<?php endfor; ?>
 					<th scope="col" class="right sum"><?php esc_html_e( 'Sum', 'statify' ); ?></th>
 				</tr>
@@ -177,7 +179,7 @@ if ( isset( $_GET['post'] ) ) {
 			<tr>
 				<th><?php esc_html_e( 'Day', 'statify' ); ?></th>
 				<?php for ( $mon = 1; $mon <= 12; $mon++ ) : ?>
-					<th scope="col" class="right"><?php echo esc_html( date_i18n( 'M', strtotime( '0000-' . $mon . '-01' ) ) ); ?></th>
+					<th scope="col" class="right"><?php echo esc_html( $wp_locale->get_month_abbrev( $wp_locale->get_month( $mon ) ) ); ?></th>
 				<?php endfor; ?>
 			</tr>
 			</thead>
