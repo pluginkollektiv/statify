@@ -1,4 +1,5 @@
 import Formats from './formats';
+import { isWeekend, parseLocalDate } from './util';
 
 /**
  * Render top list table.
@@ -83,11 +84,14 @@ export function renderTotals(
 	rowAll.appendChild(col);
 	col = document.createElement('td');
 	col.classList.add('t');
-	col.textContent = wp.i18n.sprintf(
-		/* translators: %s: Date. */
-		wp.i18n.__('since %s', 'statify'),
-		fmt.formatDateYMD(new Date(data.since))
-	);
+	// `since` is null while the statistics table is empty.
+	col.textContent = data.since
+		? wp.i18n.sprintf(
+				/* translators: %s: Date. */
+				wp.i18n.__('since %s', 'statify'),
+				fmt.formatDateYMDW(parseLocalDate(data.since))
+			)
+		: '';
 	rowAll.appendChild(col);
 
 	updateTable(table, [rowToday, rowPeriod, rowAll]);
@@ -165,14 +169,16 @@ export function renderDaily(
 	const max = new Array(12).fill(0);
 
 	for (const [day, count] of Object.entries(data)) {
-		const d = new Date(day);
+		const d = parseLocalDate(day);
 		const m = d.getMonth();
 		sum[m] += count;
 		++vls[m];
 		min[m] = Math.min(min[m], count);
 		max[m] = Math.max(max[m], count);
-		cols[d.getDate() - 1][m].dataset.raw = String(count);
-		cols[d.getDate() - 1][m].textContent = fmt.formatNumber(count);
+		const cell = cols[d.getDate() - 1][m];
+		cell.dataset.raw = String(count);
+		cell.textContent = fmt.formatNumber(count);
+		cell.classList.toggle('statify-table-weekend', isWeekend(d));
 	}
 
 	let out =
